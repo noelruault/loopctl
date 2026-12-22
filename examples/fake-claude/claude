@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# A stand-in for the `claude` CLI that makes no network call and costs nothing.
+# Put this directory first on PATH to watch loopctl run: it closes the group the selector prints, then reports an empty backlog.
+set -euo pipefail
+
+# The runner does not cd into the target; the prompt names it, as it does for the real CLI.
+prompt="$*"
+target="${prompt#*CWD = }"; target="${target%%. Branch*}"
+docs="${prompt#*Docs: docs/}"; docs="${docs%%/*}"
+cd "$target"
+
+ids="$(bash scripts/loop-next.sh "$docs" | tr '\n' ' ')"
+ids="${ids% }"
+
+case "$ids" in
+  "" | DONE | final-dod) result="backlog empty" ;;
+  *)
+    for id in $ids; do
+      echo "built by the stand-in" > "$id.txt"
+      echo "- $id 0000000 — wrote $id.txt" >> "docs/$docs/built.md"
+    done
+    git add -A
+    git commit -q -m "Build $ids"
+    result="shipped $ids"
+    ;;
+esac
+
+sleep 2
+printf '{"type":"result","subtype":"success","is_error":false,"result":"%s","num_turns":3,"total_cost_usd":0.01,"usage":{"input_tokens":1200,"output_tokens":340,"cache_read_input_tokens":45000}}\n' "$result"

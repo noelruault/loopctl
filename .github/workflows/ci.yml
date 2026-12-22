@@ -1,0 +1,26 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: '1.26.x' }
+      - run: go vet -mod=vendor ./...
+      - run: test -z "$(gofmt -l cmd internal)"
+      - run: go test -mod=vendor ./...
+      # Frozen benchmark tripwire: EXPERIMENTS.md numbers must not move.
+      - run: |
+          out="$(go run -mod=vendor ./cmd/loopsim)"
+          echo "$out"
+          echo "$out" | grep -q '"cost_usd": 13.8' || { echo "BASELINE MOVED"; exit 1; }
+      # Classifier tripwire: exits non-zero on a miss in a class the run loop acts on.
+      # A misread limit costs a cycle every ~20s until the loop parks itself; it is worth a gate.
+      - run: go run -mod=vendor ./cmd/loopsim -classify
+      # Fault tripwire: under the frozen provider-failure schedule the loop must still charge exactly the clean-run 13 cycles and must never need a human.
+      - run: |
+          out="$(go run -mod=vendor ./cmd/loopsim -faults)"
+          echo "$out"
+          echo "$out" | grep -q '"cycles": 13' || { echo "FAULT HANDLING REGRESSED: cycles moved"; exit 1; }
+          echo "$out" | grep -q '"pauses": 0' || { echo "FAULT HANDLING REGRESSED: loop needs a human"; exit 1; }

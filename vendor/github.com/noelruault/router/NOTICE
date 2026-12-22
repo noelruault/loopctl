@@ -1,0 +1,18 @@
+router
+Copyright (c) 2026 Noël Ruault
+
+router is released under the MIT License (see LICENSE), except for the adapted text described below.
+
+This product includes text adapted from Kimchi (https://github.com/getkimchi/kimchi),
+licensed under the Apache License, Version 2.0 (see LICENSE-Apache-2.0.txt):
+
+    Kimchi
+    Copyright 2024-2026 CAST AI Group, Inc.
+
+    Kimchi is an open-source project stewarded by CAST AI Group, Inc. (https://cast.ai).
+
+What was adapted: the difficulty rubric in triage.go (DifficultyBands), and the copy of it in
+eval/arms/triage/rubric-lower-tiebreak.txt, follow the "simple" and "complex" chunk definitions in
+Kimchi's src/extensions/orchestration/orchestration-instructions.ts.
+
+Changes made: the two definitions were reworded, extended and split into five bands, d1 to d5.

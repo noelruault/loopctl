@@ -1,0 +1,2 @@
+# go build ./cmd/router drops the binary here; never ship it
+/router
