@@ -13,21 +13,29 @@ loopctl is an independent project. It is not affiliated with, endorsed by or sup
 ## Requirements
 
 - macOS or Linux, with `git`, `bash`, `pgrep` and `ps`.
-- Go 1.26 or later, to install.
+- Go 1.26 or later, only if you install without Homebrew.
 - [Claude Code](https://docs.anthropic.com/en/docs/claude-code) as `claude` on your `PATH`, logged in. The [Codex CLI](https://github.com/openai/codex) also works, see [Running on codex](#running-on-codex).
 - `timeout` or `gtimeout` on your `PATH`. Most Linux systems have it; on macOS, `brew install coreutils` if `command -v timeout gtimeout` prints nothing. Without it loopctl still runs, but `CYCLE_TIMEOUT` is not enforced.
 
 ## Install
 
+With Homebrew, which also installs `coreutils` for the `timeout` command on macOS:
+
+```bash
+brew install noelruault/tap/loopctl
+```
+
+Or with Go, into `$(go env GOPATH)/bin`, which has to be on your `PATH`:
+
 ```bash
 go install github.com/noelruault/loopctl/cmd/...@latest
 ```
 
-This puts three programs in `$(go env GOPATH)/bin`, which has to be on your `PATH`:
+You get:
 
 - `loopctl`: the command you use.
 - `loop-runner`: the process behind each running loop. `loopctl` starts it for you; keep the two in the same directory.
-- `loopsim`: the benchmark, not needed to run loops.
+- `loopsim`: the benchmark, not needed to run loops and not part of the Homebrew install.
 
 Loop configurations live in `~/.loopctl`. Set `LOOPCTL_HOME` to use another directory.
 
