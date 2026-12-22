@@ -1,6 +1,7 @@
 package loop
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -517,6 +518,20 @@ func TestSelectorSkipsBuiltIds(t *testing.T) {
 		if id == "a-one" {
 			t.Fatalf("redispatched an id already named in built.md: %v", got)
 		}
+	}
+}
+
+// TestSelectorSkipsBuiltIdsInALongLedger needs a ledger bigger than a pipe's buffer: a lookup that pipes the ids into `grep -q` then fails every time, and only now and then with a short one.
+func TestSelectorSkipsBuiltIdsInALongLedger(t *testing.T) {
+	target, _ := scaffoldLoop(t)
+	var built strings.Builder
+	built.WriteString("- grp-01 abc123 — done (closed: `a-one`)\n")
+	for i := range 20000 {
+		fmt.Fprintf(&built, "- grp-%d abc123 — done (closed: `older-ticket-%d`)\n", i, i)
+	}
+	got := runSelector(t, target, "- [ ] `a-one` — first\n- [ ] `b-two` — second\n", built.String())
+	if len(got) != 1 || got[0] != "b-two" {
+		t.Fatalf("got %v, want only the ticket that is not in built.md", got)
 	}
 }
 

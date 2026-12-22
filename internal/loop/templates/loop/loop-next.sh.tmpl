@@ -22,10 +22,9 @@ BUILT="$ROOT/docs/$DOCS/built.md"
 git fetch origin --quiet 2>/dev/null || true
 
 built_ids() { grep -oE '`[a-z0-9-]+`' "$BUILT" 2>/dev/null | tr -d '`'; grep -oE '^- ?[a-z0-9-]+' "$BUILT" 2>/dev/null | sed 's/^- *//'; }
-# NOT `built_ids | grep -q`: grep -q exits on the first match, the upstream grep takes SIGPIPE, and
-# `set -o pipefail` turns that into a FAILURE — so is_built reported "not built" exactly when it had
-# found a match, and finished work got redispatched. Collect first, then match.
-is_built() { printf '%s\n' "$(built_ids)" | grep -qxF "$1"; }
+# Never pipe into this `grep -q`, not even from printf: grep exits on the first match, the writer takes SIGPIPE, and `set -o pipefail` turns the match into a failure.
+# Finished work was then dispatched and paid for again.
+is_built() { grep -qxF -- "$1" <<< "$(built_ids)"; }
 open_ids() { grep -oE '^- \[ \] `[a-z0-9-]+`' | grep -oE '`[a-z0-9-]+`' | tr -d '`'; }
 # A ticket is HUGE if its own backlog line carries the token. Matched on the line, not the id.
 is_huge() { grep -qE "^- \[ \] \`$1\`.*HUGE" "$2" 2>/dev/null; }
